@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Login & Register</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: rgba(255,255,255,0.95);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px 0 rgba(31,38,135,0.2);
+      overflow: hidden;
+      width: 370px;
+      max-width: 95vw;
+      min-height: 420px;
+      position: relative;
+      transition: box-shadow 0.3s;
+    }
+    .form-slider {
+      display: flex;
+      width: 200%;
+      transition: transform 0.5s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    .form-section {
+      width: 50%;
+      padding: 40px 30px 30px 30px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 420px;
+    }
+    h2 {
+      margin: 0 0 18px 0;
+      font-weight: 600;
+      color: #2575fc;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    label {
+      margin-bottom: 6px;
+      font-size: 15px;
+      color: #444;
+    }
+    input {
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      border: none;
+      border-radius: 8px;
+      background: #f2f6fc;
+      box-shadow: 0 2px 8px rgba(37,117,252,0.07);
+      font-size: 15px;
+      outline: none;
+      transition: background 0.2s;
+    }
+    input:focus {
+      background: #e3eefe;
+    }
+    .btn {
+      padding: 12px 0;
+      background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(37,117,252,0.13);
+      transition: background 0.2s, transform 0.2s;
+      margin-bottom: 10px;
+    }
+    .btn:hover {
+      background: linear-gradient(90deg, #2575fc 0%, #6a11cb 100%);
+      transform: translateY(-2px) scale(1.03);
+    }
+    .switch-link {
+      color: #2575fc;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 14px;
+      text-align: center;
+      margin-top: 8px;
+      transition: color 0.2s;
+    }
+    .switch-link:hover {
+      color: #6a11cb;
+    }
+    .alert {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(37,117,252,0.18);
+      font-size: 15px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+      z-index: 2;
+    }
+    .alert.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @media (max-width: 500px) {
+      .container {
+        width: 98vw;
+        min-height: 100vw;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .form-section {
+        padding: 30px 10px 20px 10px;
+        min-height: 340px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="alert" id="alert"></div>
+    <div class="form-slider" id="formSlider">
+      <!-- Login Form -->
+      <form class="form-section" id="loginForm" autocomplete="off">
+        <h2>Login</h2>
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" required placeholder="Enter your email">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" required placeholder="Enter your password">
+        <button type="submit" class="btn">Login</button>
+        <div class="switch-link" id="toRegister">Don't have an account? Register</div>
+      </form>
+      <!-- Register Form -->
+      <form class="form-section" id="registerForm" autocomplete="off">
+        <h2>Register</h2>
+        <label for="registerEmail">Email</label>
+        <input type="email" id="registerEmail" required placeholder="Enter your email">
+        <label for="registerPassword">Password</label>
+        <input type="password" id="registerPassword" required placeholder="Create a password">
+        <label for="registerConfirm">Confirm Password</label>
+        <input type="password" id="registerConfirm" required placeholder="Confirm your password">
+        <button type="submit" class="btn">Register</button>
+        <div class="switch-link" id="toLogin">Already have an account? Login</div>
+      </form>
+    </div>
+  </div>
+  <script>
+    // Sliding animation logic
+    const formSlider = document.getElementById('formSlider');
+    const toRegister = document.getElementById('toRegister');
+    const toLogin = document.getElementById('toLogin');
+    const alertBox = document.getElementById('alert');
+    let showingRegister = false;
+
+    toRegister.onclick = () => {
+      formSlider.style.transform = 'translateX(-50%)';
+      showingRegister = true;
+    };
+    toLogin.onclick = () => {
+      formSlider.style.transform = 'translateX(0)';
+      showingRegister = false;
+    };
+
+    // Alert message
+    function showAlert(msg, duration = 2000) {
+      alertBox.textContent = msg;
+      alertBox.classList.add('show');
+      setTimeout(() => alertBox.classList.remove('show'), duration);
+    }
+
+    // LocalStorage user management
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('users') || '[]');
+    }
+    function saveUsers(users) {
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    // Registration
+    document.getElementById('registerForm').onsubmit = function(e) {
+      e.preventDefault();
+      const email = document.getElementById('registerEmail').value.trim().toLowerCase();
+      const password = document.getElementById('registerPassword').value;
+      const confirm = document.getElementById('registerConfirm').value;
+
+      // Basic password validation
+      if (password.length < 6) {
+        showAlert('Password must be at least 6 characters.');
+        return;
+      }
+      if (!/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+        showAlert('Password must contain a number and uppercase letter.');
+        return;
+      }
+      if (password !== confirm) {
+        showAlert('Passwords do not match.');
+        return;
+      }
+      const users = getUsers();
+      if (users.find(u => u.email === email)) {
+        showAlert('Email already registered.');
+        return;
+      }
+      users.push({ email, password });
+      saveUsers(users);
+      showAlert('Registration successful!');
+      setTimeout(() => {
+        formSlider.style.transform = 'translateX(0)';
+        showingRegister = false;
+      }, 1200);
+      this.reset();
+    };
+
+    // Login
+    document.getElementById('loginForm').onsubmit = function(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const users = getUsers();
+      const user = users.find(u => u.email === email && u.password === password);
+      if (user) {
+        showAlert('Login successful!');
+        this.reset();
+      } else {
+        showAlert('Invalid email or password.');
+      }
+    };
+  </script>
+</body>
+</html>
